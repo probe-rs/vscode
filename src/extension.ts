@@ -245,6 +245,13 @@ class ProbeRSDebugAdapterServerDescriptorFactory implements vscode.DebugAdapterD
     }
 
     receivedCustomEvent(customEvent: vscode.DebugSessionCustomEvent) {
+        // Only handle custom events that belong to this debugger. Custom events
+        // from other debuggers are routed through the same VS Code event and
+        // would otherwise be logged as unknown events to the Debug Console.
+        if (customEvent.session.type !== 'probe-rs-debug') {
+            return;
+        }
+
         switch (customEvent.event) {
             case 'probe-rs-rtt-channel-config':
                 this.createRttTerminal(
